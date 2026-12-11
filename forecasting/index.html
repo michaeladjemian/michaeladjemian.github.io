@@ -115,7 +115,8 @@ function useBaselineTerms(doc){
 function updateExplorerCopy(doc){
  const paragraphs=doc.querySelectorAll('p > b:first-child, p > strong:first-child');
  const horizons=Array.from(paragraphs).find(heading=>heading.textContent.trim()==='Which horizons?');
- if(horizons)horizons.parentElement.innerHTML="<b>Which horizons?</b> Forecast horizon applies to all three panels. Choose 0 for the next harvested crop and 1 for the crop after that. The horizontal axes in the detail charts and Panel 3 adjust to fit the choices you make.";
+ const horizonParagraph=horizons?.parentElement;
+ if(horizonParagraph)horizonParagraph.innerHTML="<b>Which horizons?</b> Forecast horizon applies to all three panels. Choose 0 for the next harvested crop and 1 for the crop after that. The horizontal axes in the detail charts and Panel 3 adjust to fit the choices you make.";
  for(const heading of paragraphs){
   if(heading.textContent.trim()!=='Which years?')continue;
   for(const text of heading.parentElement.childNodes){
@@ -151,7 +152,7 @@ function updateExplorerCopy(doc){
   summary.textContent='How we create the charts';
   summary.insertAdjacentHTML('afterend',"<p><b>Forecast errors and sample.</b> For each crop, balance sheet element, baseline edition, and horizon, we match the projection to the outcome USDA later reported for the target horizon. We define the signed error as the forecast minus the outcome. Positive errors are overpredictions; negative errors are underpredictions.</p>\n<p><b>The Inclusive forecasts option.</b> This choice permits you to include forecasts for all the horizons up to the one you select in the dropdown box. Say you select horizon 5. For the 2016 baseline edition, <strong>No</strong> uses only the forecast for 2020/21. <strong>Yes</strong> also uses the forecasts for 2016/17 through 2019/20. If an edition is missing the horizon 5 forecast or USDA hasn’t reported that outcome yet, we leave the edition out even if you choose <strong>Yes</strong>. Horizon 0 is always shown on its own. When you combine horizons in Panel 3, we add up the forecast counts. If you choose a weighted view, we average the contributions across horizons instead.</p>\n<p><b>Panel 1: USDA performance relative to a naive benchmark.</b> We compare USDA and the benchmark over the selected years using mean absolute error (MAE). For each crop and balance sheet element, MAE is measured in the original units of the forecast, such as bushels per acre. We score USDA and the benchmark on the same observations. For <i>n</i> matched forecasts, MAE = (1/<i>n</i>) &times; &Sigma;<sub>i=1</sub><sup><i>n</i></sup> |forecast<sub>i</sub> &minus; outcome<sub>i</sub>|. The gain is 100 &times; (1 &minus; MAE<sub>USDA</sub> / MAE<sub>benchmark</sub>). A positive gain favors USDA. A tie counts as orange: we expect an analyst to do better than a simple benchmark. If the benchmark MAE is zero, the gain is undefined.</p>\n<p style=\"margin-inline-start:1.25rem\"><em>Benchmark forecasts</em>. All three benchmarks start from USDA’s reported horizon −1 value. Static carries that value forward unchanged. AR(1) predicts the next crop year from the previous crop year. It starts with the reported value and then uses its own forecasts to go further ahead. For each crop and balance sheet element, we estimate AR(1) with and without a linear trend, using 10 to 20 consecutive years of data through horizon −1. If you select two benchmarks, we compare USDA with the preferred one, i.e., the one with the lower MAE on the same observations.</p>\n<p><b>Panel 2: How we define persistence.</b> For each crop and balance sheet element, we look for a persistent tendency to forecast too high or too low. We define a pattern as persistently one-sided if at least two out of three forecasts miss in the same direction overall and the median error is in that direction in both halves of the period. Dividing the period in half this way helps us avoid streaks that reverse over time. Suppose USDA forecast too high in all 12 editions from 1997–2008, then too high in 4 and too low in 8 from 2009–2020. That’s 16 out of 24 high forecasts, but the tendency did not persist: the median error switched direction. Each half needs forecasts from at least five different years.</p>\n<p><b>Panel 3: How we weight forecast errors.</b> In the count view, each miss is weighted equally. In the weighted views, we multiply each crop’s percentage error by its share of planted acres or crop value across the six crops. Crop value represents the value of total supply: the farm price multiplied by total supply, both as USDA later reported for the target horizon. For example, a 20% overprediction for a crop with a 25% share adds 5 percentage points above zero. If the reported outcome is zero, there is no percentage error to weight.</p>");
   const [sample,inclusive,panelOne,benchmarks,panelTwo,panelThree]=section.querySelectorAll(':scope > p');
-  const summaryEnd=yearsHeading?.parentElement||horizons?.parentElement;
+  const summaryEnd=yearsHeading?.parentElement||horizonParagraph;
   if(summaryEnd && sample && inclusive && panelOne && benchmarks && panelTwo && panelThree){
    const expand=(paragraph,...more)=>{
     const detail=doc.createElement('details');
@@ -165,15 +166,20 @@ function updateExplorerCopy(doc){
     return detail;
    };
    const inclusiveDetail=expand(inclusive);
-   if(horizons)horizons.parentElement.after(inclusiveDetail);
+   if(horizonParagraph)horizonParagraph.after(inclusiveDetail);
    else summaryEnd.after(inclusiveDetail);
    const methodsHeading=doc.createElement('p');
    methodsHeading.style.marginBottom='.35rem';
    const headingLabel=doc.createElement('strong');
    headingLabel.textContent=summary.textContent;
    methodsHeading.append(headingLabel);
-   const insertAfter=horizons && summaryEnd===horizons.parentElement ? inclusiveDetail : summaryEnd;
-   insertAfter.after(methodsHeading,expand(sample),expand(panelOne,benchmarks),expand(panelTwo),expand(panelThree));
+   const insertAfter=summaryEnd===horizonParagraph ? inclusiveDetail : summaryEnd;
+   const summaryDetails=summaryEnd.closest('details');
+   const introParagraphs=Array.from(summaryDetails?.querySelectorAll(':scope > p')||[]);
+   const outcome=introParagraphs.find(p=>p.textContent.trim().startsWith('What counts as the outcome?'));
+   const obsoleteBenchmarks=introParagraphs.find(p=>p.textContent.trim().startsWith('What do the benchmarks predict?'));
+   insertAfter.after(methodsHeading,expand(sample,...(outcome?[outcome]:[])),expand(panelOne,benchmarks),expand(panelTwo),expand(panelThree));
+   obsoleteBenchmarks?.remove();
    const style=doc.createElement('style');
    style.textContent='.forecast-method{margin:.3rem 0;padding:.35rem .65rem}.forecast-method > summary{cursor:pointer}.forecast-method > p:last-child{margin-bottom:.25rem}';
    doc.head.append(style);
