@@ -247,6 +247,15 @@ function installForecastMotion(doc){
  style.id='forecast-motion';
  style.textContent=`
  /* The homepage abstracts reveal their height while the content fades in. */
+ .pane-preview{display:grid;grid-template-rows:0fr;width:100%}
+ .pane-preview-clip{min-height:0;overflow:hidden}
+ .pane-summary .pane-preview p{display:block;opacity:0}
+ .pane-summary.preview > .pane-preview,
+ .pane-summary:has(.pane-toggle[aria-expanded=true]) > .pane-preview,
+ .pane-summary:has(.pane-toggle:focus-visible) > .pane-preview{grid-template-rows:1fr}
+ .pane-summary.preview .pane-preview p,
+ .pane-summary:has(.pane-toggle[aria-expanded=true]) .pane-preview p,
+ .pane-summary:has(.pane-toggle:focus-visible) .pane-preview p{opacity:1}
  .forecast-reveal{display:grid;grid-template-rows:0fr;width:100%;visibility:hidden}
  .forecast-reveal.is-open{grid-template-rows:1fr;visibility:visible}
  .forecast-reveal-clip,.forecast-disclosure-clip{overflow:hidden;min-height:0;min-width:0;width:100%;opacity:0}
@@ -258,6 +267,8 @@ function installForecastMotion(doc){
   details.forecast-disclosure[open]::details-content{grid-template-rows:1fr}
  }
  @media (prefers-reduced-motion: no-preference){
+  .pane-preview{transition:grid-template-rows .35s ease}
+  .pane-summary .pane-preview p{transition:opacity .3s ease .05s}
   .forecast-reveal{transition:grid-template-rows .35s ease,visibility 0s linear .35s}
   .forecast-reveal.is-open{transition-delay:0s,0s}
   .forecast-reveal-clip,.forecast-disclosure-clip{transition:opacity .3s ease .05s}
@@ -269,6 +280,14 @@ function installForecastMotion(doc){
  }
  `;
  doc.head.append(style);
+ for(const description of doc.querySelectorAll('.pane-summary > p')){
+  const wrap=doc.createElement('div'),clip=doc.createElement('div');
+  wrap.className='pane-preview';
+  clip.className='pane-preview-clip';
+  description.before(wrap);
+  wrap.append(clip);
+  clip.append(description);
+ }
  for(const details of doc.querySelectorAll('details')){
   const summary=Array.from(details.children).find(node=>node.localName==='summary');
   if(!summary)continue;
