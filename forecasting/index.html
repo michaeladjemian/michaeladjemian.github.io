@@ -196,10 +196,7 @@ function updateExplorerCopy(doc){
  }
  const panelThreeDescription=doc.getElementById('across-crops-description');
  if(panelThreeDescription){
-  panelThreeDescription.textContent=panelThreeDescription.textContent.replace('Each bar is one USDA report.',"Each column is a stack of bars for a single baseline edition, identified by the year on the horizontal axis. Each bar represents forecasts for one crop. Forecasts that were too high stack above zero; those that were too low stack below.").replace(
-   /Count each miss once, or give bigger misses more weight using each crop[’']s share of planted acres or crop value\./,
-   'Use Bar height to switch between counts and weighted errors.'
-  ).replace('We measure crop value as farm price times total supply.', '');
+  panelThreeDescription.innerHTML='Each column shows forecasts from a single baseline edition, identified by the year on the horizontal axis. Each color represents a crop. Overpredictions stack above zero and underpredictions below. Use <strong>Bar height</strong> to switch between counts and weighted errors.';
  }
  const summary=Array.from(doc.querySelectorAll('details > summary')).find(node=>node.textContent.trim()==='How we calculate the charts');
  const section=summary?.parentElement;
