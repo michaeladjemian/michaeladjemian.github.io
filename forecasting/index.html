@@ -116,6 +116,10 @@ function updateExplorerCopy(doc){
  const paragraphs=doc.querySelectorAll('p > b:first-child, p > strong:first-child');
  const horizons=Array.from(paragraphs).find(heading=>heading.textContent.trim()==='Which horizons?');
  const horizonParagraph=horizons?.parentElement;
+ const opening=horizonParagraph?.closest('details')?.querySelector(':scope > p');
+ if(opening && !doc.getElementById('baseline-data-source')){
+  opening.insertAdjacentHTML('afterend','<p id="baseline-data-source"><b>Data source:</b> <a href="https://www.ers.usda.gov/data-products/agricultural-baseline-database#file-downloads" target="_blank" rel="noopener">USDA Economic Research Service, Agricultural Baseline Database</a>. We use the full baseline editions for 1997–2026, not the November early releases. The outcomes come from later editions of the same reports.</p>');
+ }
  if(horizonParagraph)horizonParagraph.innerHTML="<b>Which horizons?</b> Forecast horizon applies to all three panels. Choose 0 for the next harvested crop and 1 for the crop after that. The horizontal axes in the detail charts and Panel 3 adjust to fit the choices you make.";
  for(const heading of paragraphs){
   if(heading.textContent.trim()!=='Which years?')continue;
