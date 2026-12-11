@@ -241,10 +241,50 @@ function updateExplorerCopy(doc){
   }
  }
 }
+function installForecastMotion(doc){
+ const style=doc.createElement('style');
+ style.id='forecast-motion';
+ style.textContent=`
+ @media (prefers-reduced-motion: no-preference){
+   @keyframes forecast-fade { from {opacity:0} to {opacity:1} }
+   #shade:not([hidden]){animation:forecast-fade .18s ease both}
+   @supports not ((selector(details::details-content)) and (interpolate-size:allow-keywords)){
+     details[open]:not([hidden]) > :not(summary){animation:forecast-fade .3s ease .05s both}
+   }
+   @supports (selector(details::details-content)) and (interpolate-size:allow-keywords){
+     details::details-content{
+       interpolate-size:allow-keywords;
+       block-size:0;opacity:0;overflow:clip;
+       transition:block-size .35s ease,opacity .3s ease,content-visibility .35s allow-discrete;
+     }
+     details[open]::details-content{block-size:auto;opacity:1;transition-delay:0s,.05s,0s}
+   }
+ }
+ `;
+ doc.head.append(style);
+ const view=doc.defaultView, reduce=view.matchMedia('(prefers-reduced-motion: reduce)');
+ const running=new WeakMap();
+ doc.addEventListener('click',event=>{
+  const button=event.target.closest?.('#magnitude-toggle,#direction-toggle,#across-crops-toggle');
+  if(!button)return;
+  const panel=doc.getElementById(button.getAttribute('aria-controls'));
+  if(!panel)return;
+  running.get(panel)?.cancel();
+  if(panel.hidden||reduce.matches)return;
+  const height=panel.getBoundingClientRect().height;
+  if(!height)return;
+  const size=panel.animate([
+   {height:'0px',paddingTop:'0px',boxSizing:'border-box',overflow:'clip'},
+   {height:height+'px',paddingTop:view.getComputedStyle(panel).paddingTop,boxSizing:'border-box',overflow:'clip'}
+  ],{duration:350,easing:'ease'});
+  const fade=panel.animate([{opacity:0},{opacity:1}],{duration:300,delay:50,easing:'ease',fill:'backwards'});
+  running.set(panel,{cancel(){size.cancel();fade.cancel()}});
+ });
+}
 el('explorer').addEventListener('load',()=>{
  const frame=el('explorer');
  if(!frame.hasAttribute('srcdoc'))return;
- try{const doc=frame.contentDocument;steadyWeightChanges(doc);updateExplorerCopy(doc);useBaselineTerms(doc)}catch(error){console.warn('Could not update forecast instructions.',error)}
+ try{const doc=frame.contentDocument;steadyWeightChanges(doc);updateExplorerCopy(doc);useBaselineTerms(doc);installForecastMotion(doc)}catch(error){console.warn('Could not update forecast instructions.',error)}
 });
 el('form').addEventListener('submit',async event=>{
  event.preventDefault();if(el('unlock').disabled)return;el('unlock').disabled=true;el('notice').textContent='Opening…';
