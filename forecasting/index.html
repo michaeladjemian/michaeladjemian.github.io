@@ -91,6 +91,12 @@ function withPanel3Details(source){
 }
 function useBaselineTerms(doc){
  const rename=text=>text
+  .replace('All years we can score at each horizon','Use all available crop years')
+  .replace('A point uses every crop we can score at that horizon. Lower on the chart means a smaller average miss.','At each horizon, use every crop year with a forecast and a reported outcome. The years can differ across horizons. An AR(1) + trend result appears only when that benchmark is available for the same years as USDA.')
+  .replace('Every point uses the same crops. Lower on the chart means a smaller average miss.','Use the same crop years to compare forecast errors at every horizon.')
+  .replace('No crop year in this selection can be scored at all eleven horizons.','No crop year in this selection has a forecast and a reported outcome at all eleven horizons.')
+  .replace('We score USDA and the benchmark on the same observations.','We use the same observations for USDA and the benchmark.')
+  .replace('0 = crop underway','0 = next harvested crop')
   .replace(/\bforecast lines?\b/gi,term=>(term[0]==='F'?'Balance':'balance')+' sheet element'+(term.toLowerCase().endsWith('s')?'s':''))
   .replace(/\bUSDA editions?\b/gi,term=>'baseline edition'+(term.toLowerCase().endsWith('s')?'s':''))
   .replace('Crop value is the reported farm price times total supply.', 'Crop value is the farm price times total supply USDA later reported for the target horizon.');
