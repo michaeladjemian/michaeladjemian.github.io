@@ -112,6 +112,13 @@ function updateExplorerCopy(doc){
    first.data=first.data.trimStart().slice(firstSentence.length).trimStart();
   }
  }
+ const panelThreeDescription=doc.getElementById('across-crops-description');
+ if(panelThreeDescription){
+  panelThreeDescription.textContent=panelThreeDescription.textContent.replace(
+   /Count each miss once, or give bigger misses more weight using each crop[’']s share of planted acres or crop value\./,
+   'Weight each miss equally with “Count crop forecasts,” or weight each crop’s percentage error by its share of planted acres or crop value.'
+  );
+ }
  const summary=Array.from(doc.querySelectorAll('details > summary')).find(node=>node.textContent.trim()==='How we calculate the charts');
  const section=summary?.parentElement;
  if(summary?.textContent.trim()==='How we calculate the charts'){
