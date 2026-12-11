@@ -40,7 +40,9 @@ el('form').addEventListener('submit',async event=>{
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(data.salt),iterations:data.rounds,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(data.iv)},key,bytes(data.payload));
   const source=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  el('explorer').srcdoc=source;el('explorer').hidden=false;el('gate').hidden=true;el('lock').hidden=false;el('pass').value='';el('notice').textContent='';
+  // Update the horizon instructions after the explorer is unlocked.
+  const explorerSource=source.replace(/<p(\s[^>]*)?>\s*<(b|strong)>\s*Which horizons\?\s*<\/\2>[\s\S]*?<\/p>/i,(_,attrs='')=>'<p'+attrs+'>'+"<b>Which horizons?</b> Under Inclusive?, choose <strong>No</strong> to see only the selected horizon. Choose <strong>Yes</strong> to include shorter horizons too (e.g., at 5 crops ahead, include forecasts from 1 through 5 crops ahead). Both options use the same USDA editions: those with a forecast at the selected horizon and a reported outcome to compare it with. Choose 0 to see USDA’s estimate for the next harvested crop. The horizontal axes in the detail charts and Panel 3 adjust to fit the choices you make."+'</p>');
+  el('explorer').srcdoc=explorerSource;el('explorer').hidden=false;el('gate').hidden=true;el('lock').hidden=false;el('pass').value='';el('notice').textContent='';
  }catch(error){el('notice').textContent=error.message==='unsupported'?'Open this page in a current browser with HTTPS support.':error.name==='OperationError'?'Incorrect password. Try again.':'The explorer could not open. Reload the page and try again.';el('pass').select()}
  finally{el('unlock').disabled=false}
 });
