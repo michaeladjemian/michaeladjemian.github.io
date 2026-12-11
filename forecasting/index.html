@@ -246,41 +246,51 @@ function installForecastMotion(doc){
  const style=doc.createElement('style');
  style.id='forecast-motion';
  style.textContent=`
+ /* The homepage abstracts reveal their height while the content fades in. */
+ .forecast-reveal{display:grid;grid-template-rows:0fr;width:100%;visibility:hidden}
+ .forecast-reveal.is-open{grid-template-rows:1fr;visibility:visible}
+ .forecast-reveal-clip,.forecast-disclosure-clip{overflow:hidden;min-height:0;min-width:0;width:100%;opacity:0}
+ .forecast-reveal-clip > [hidden]{display:block!important}
+ .forecast-reveal.is-open > .forecast-reveal-clip,
+ details[open] > .forecast-disclosure-clip{opacity:1}
+ @supports selector(details::details-content){
+  details.forecast-disclosure::details-content{display:grid;grid-template-rows:0fr}
+  details.forecast-disclosure[open]::details-content{grid-template-rows:1fr}
+ }
  @media (prefers-reduced-motion: no-preference){
-   @keyframes forecast-fade { from {opacity:0} to {opacity:1} }
-   #shade:not([hidden]){animation:forecast-fade .18s ease both}
-   @supports not ((selector(details::details-content)) and (interpolate-size:allow-keywords)){
-     details[open]:not([hidden]) > :not(summary){animation:forecast-fade .3s ease .05s both}
-   }
-   @supports (selector(details::details-content)) and (interpolate-size:allow-keywords){
-     details::details-content{
-       interpolate-size:allow-keywords;
-       block-size:0;opacity:0;overflow:clip;
-       transition:block-size .35s ease,opacity .3s ease,content-visibility .35s allow-discrete;
-     }
-     details[open]::details-content{block-size:auto;opacity:1;transition-delay:0s,.05s,0s}
-   }
+  .forecast-reveal{transition:grid-template-rows .35s ease,visibility 0s linear .35s}
+  .forecast-reveal.is-open{transition-delay:0s,0s}
+  .forecast-reveal-clip,.forecast-disclosure-clip{transition:opacity .3s ease .05s}
+  @supports selector(details::details-content){
+   details.forecast-disclosure::details-content{transition:grid-template-rows .35s ease,content-visibility .35s allow-discrete}
+  }
+  @keyframes forecast-fade {from{opacity:0}to{opacity:1}}
+  #shade:not([hidden]){animation:forecast-fade .18s ease both}
  }
  `;
  doc.head.append(style);
- const view=doc.defaultView, reduce=view.matchMedia('(prefers-reduced-motion: reduce)');
- const running=new WeakMap();
- doc.addEventListener('click',event=>{
-  const button=event.target.closest?.('#magnitude-toggle,#direction-toggle,#across-crops-toggle');
-  if(!button)return;
+ for(const details of doc.querySelectorAll('details')){
+  const summary=Array.from(details.children).find(node=>node.localName==='summary');
+  if(!summary)continue;
+  const clip=doc.createElement('div');
+  clip.className='forecast-disclosure-clip';
+  for(const node of Array.from(details.childNodes))if(node!==summary)clip.append(node);
+  details.classList.add('forecast-disclosure');
+  details.append(clip);
+ }
+ for(const button of doc.querySelectorAll('#magnitude-toggle,#direction-toggle,#across-crops-toggle')){
   const panel=doc.getElementById(button.getAttribute('aria-controls'));
-  if(!panel)return;
-  running.get(panel)?.cancel();
-  if(panel.hidden||reduce.matches)return;
-  const height=panel.getBoundingClientRect().height;
-  if(!height)return;
-  const size=panel.animate([
-   {height:'0px',paddingTop:'0px',boxSizing:'border-box',overflow:'clip'},
-   {height:height+'px',paddingTop:view.getComputedStyle(panel).paddingTop,boxSizing:'border-box',overflow:'clip'}
-  ],{duration:350,easing:'ease'});
-  const fade=panel.animate([{opacity:0},{opacity:1}],{duration:300,delay:50,easing:'ease',fill:'backwards'});
-  running.set(panel,{cancel(){size.cancel();fade.cancel()}});
- });
+  if(!panel)continue;
+  const wrap=doc.createElement('div'),clip=doc.createElement('div');
+  wrap.className='forecast-reveal';
+  clip.className='forecast-reveal-clip';
+  panel.before(wrap);
+  wrap.append(clip);
+  clip.append(panel);
+  const sync=()=>{clip.inert=panel.hidden;wrap.classList.toggle('is-open',!panel.hidden);};
+  sync();
+  new doc.defaultView.MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['hidden']});
+ }
 }
 el('explorer').addEventListener('load',()=>{
  const frame=el('explorer');
