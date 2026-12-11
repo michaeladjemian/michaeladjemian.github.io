@@ -91,6 +91,10 @@ function updateExplorerCopy(doc){
    if(text.nodeType===3)text.data=text.data.replace(/the crop (?:already )?underway/g,'the next harvested crop');
   }
  }
+ const yearsHeading=Array.from(paragraphs).find(heading=>heading.textContent.trim()==='Which years?');
+ if(yearsHeading && !doc.getElementById('baseline-release-timing')){
+  yearsHeading.parentElement.insertAdjacentHTML('beforebegin','<p id="baseline-release-timing"><b>When is the baseline released?</b> USDA typically releases the first domestic crop projections in November and the full baseline the following February. This page uses the year of the full report to name each baseline edition. For example, the 2026 edition was published in February 2026, using projections completed in November 2025. <a href="https://www.ers.usda.gov/data-products/agricultural-baseline-database/documentation" target="_blank" rel="noopener">USDA release schedule</a></p>');
+ }
  for(const [id,firstSentence] of [
   ['magnitude-description','Pick a crop and a forecast, such as corn yield.'],
   ['direction-description','Did USDA keep forecasting too much corn acreage or too little soybean production?'],
