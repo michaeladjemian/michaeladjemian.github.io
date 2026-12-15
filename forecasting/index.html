@@ -519,7 +519,7 @@ function commoditySource(source){
   " const editionAxis=label((left+right)/2,H-3,'USDA baseline edition (year published)','middle',12);editionAxis.classList.add('cross-inline-axis');svg.append(editionAxis);");
  const mark='function drawMap(mode){';
  repl(mark,ORDER_RUNTIME+'\n'+mark);
- return html.replace('</head>','<style>'+LAYOUT_CSS+'</style></head>');
+ return html.replace('</head>','<style>'+LAYOUT_CSS+"\n.matrix-pan{display:flex;align-items:center;gap:.3rem;flex:1 1 10rem;min-width:8rem;max-width:17rem;margin:.2rem 0 .35rem}\n.matrix-pan[hidden],.matrix-pan-pinned[hidden]{display:none!important}\n.matrix-pan input{min-width:0;width:100%;margin:0;accent-color:var(--link);touch-action:pan-y}\n.matrix-pan button,.matrix-pan-pinned button{display:inline-grid;place-items:center;flex:none;min-width:32px;min-height:32px;padding:.15rem .35rem;background:var(--bg);border:1px solid #c7d6d2;border-radius:4px;color:var(--link);font:650 .95rem/1 var(--sans);cursor:pointer}\n.matrix-pan button:disabled,.matrix-pan-pinned button:disabled{opacity:.4;cursor:default}\n.matrix-pan-pinned{display:flex;gap:.25rem;align-items:center;pointer-events:auto;margin-top:.13rem}\n.matrix-pan-pinned button{min-width:30px;min-height:27px}\n@media(max-width:640px){.matrix-pan{max-width:12rem}.matrix-pan button,.matrix-pan-pinned button{min-width:34px;min-height:32px}}\n"+'</style></head>');
 }
 function drawCommodity(){
  if(!baseExplorer)return;
@@ -615,7 +615,7 @@ function addCommodityControl(doc){
  }
  for(const mode of ['magnitude','direction']){
    const wrap=doc.getElementById(mode+'-matrix')?.closest('.tablewrap');
-   if(wrap){wrap.tabIndex=0;wrap.setAttribute('aria-label','Swipe or scroll to see more commodity columns');const hint=doc.createElement('p');hint.className='matrix-guide';hint.textContent='Scroll sideways for more columns. Drag a handle to reorder.';wrap.before(hint);}
+   if(wrap){wrap.tabIndex=0;wrap.setAttribute('aria-label','Swipe or scroll to see more commodity columns');const hint=doc.createElement('p');hint.className='matrix-guide';hint.textContent='Swipe or use the arrows for more commodities. Drag a handle to reorder.';wrap.before(hint);}
  }
  installChartMagnifiers(doc);
 }
@@ -653,7 +653,7 @@ function keepBalanceSheetHeadingsInView(doc){
  doc.body.append(badge);
  const pinned=doc.createElement('div');pinned.className='sticky-commodity-columns';
  pinned.setAttribute('role','group');pinned.setAttribute('aria-label','Reorder visible commodity columns');pinned.hidden=true;doc.body.append(pinned);
- let pending=false,currentHead=null;
+ let pending=false,currentHead=null,refreshPan=null;
  function place(){
   pending=false;
   badge.hidden=true;
@@ -673,6 +673,7 @@ function keepBalanceSheetHeadingsInView(doc){
      if(i)view.installStickyOrderHandle(label,name.textContent);
      return label;
     }));
+    refreshPan=addMatrixNavigation(table.closest('.tablewrap'),pinned.firstElementChild,true);
    }
    pinned.style.left=wrap.left+'px';pinned.style.width=wrap.width+'px';
    pinned.style.transform='none';pinned.hidden=false;
@@ -684,6 +685,7 @@ function keepBalanceSheetHeadingsInView(doc){
     pinned.children[i].style.width=r.width+'px';
    });
    // Keep the height steady as columns move in and out of view.
+   refreshPan?.();
    const top=Math.max(...[...pinned.children].map(label=>label.offsetHeight));
    pinned.style.height=top+'px';
    if(bounds.bottom<top){
@@ -712,6 +714,47 @@ function keepBalanceSheetHeadingsInView(doc){
  const observer=new view.ResizeObserver(refresh);
  tables.forEach(t=>observer.observe(t));observer.observe(doc.getElementById('app'));
  refresh();
+}
+
+function addMatrixNavigation(wrap,host,pinned=false){
+ const doc=wrap.ownerDocument,view=doc.defaultView;
+ const nav=doc.createElement('span');nav.className=pinned?'matrix-pan-pinned':'matrix-pan';
+ nav.setAttribute('role','group');nav.setAttribute('aria-label','Scroll commodity columns');
+ const max=()=>Math.max(0,wrap.scrollWidth-wrap.clientWidth);
+ const step=dir=>{
+  const table=wrap.querySelector('table'),cells=table.tHead?.rows[0]?.cells;
+  const col=cells?.[1]?.getBoundingClientRect().width||110;
+  const room=wrap.clientWidth-(cells?.[0]?.getBoundingClientRect().width||0);
+  wrap.scrollBy({left:dir*Math.max(col,Math.floor(room/col)*col),behavior:'instant'});
+ };
+ const button=(mark,label,dir)=>{
+  const node=doc.createElement('button');node.type='button';node.textContent=mark;
+  node.setAttribute('aria-label',label);node.title=label;node.addEventListener('click',()=>step(dir));return node;
+ };
+ const back=button('‹','Earlier commodity columns',-1),next=button('›','Later commodity columns',1);
+ let range=null;
+ nav.append(back);
+ if(!pinned){
+  range=doc.createElement('input');range.type='range';range.min='0';range.step='any';
+  range.setAttribute('aria-label','Horizontal position of commodity columns');
+  range.addEventListener('input',()=>{wrap.scrollLeft=Number(range.value)});
+  nav.append(range);
+ }
+ nav.append(next);host.append(nav);
+ const sync=()=>{
+  const end=max(),pos=wrap.scrollLeft;
+  nav.hidden=end<=1;back.disabled=pos<=1;next.disabled=pos>=end-1;
+  if(range){range.max=String(end);range.value=String(pos);}
+ };
+ if(!pinned){
+  wrap.addEventListener('scroll',sync,{passive:true});
+  const ro=new view.ResizeObserver(sync);ro.observe(wrap);ro.observe(wrap.querySelector('table'));
+  wrap.addEventListener('keydown',e=>{
+   if(e.target!==wrap)return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);}
+  });
+ }
+ sync();return sync;
 }
 
 // A local two-finger magnifier works even when the host preview disables page zoom.
@@ -768,7 +811,7 @@ function installChartMagnifiers(doc){
   if(matrix){
    const guide=wrap.previousElementSibling;
    if(guide?.classList.contains('matrix-guide')){
-    const toolbar=doc.createElement('div');toolbar.className='forecast-chart-tools';guide.before(toolbar);toolbar.append(guide,controls);
+    const toolbar=doc.createElement('div');toolbar.className='forecast-chart-tools';guide.before(toolbar);toolbar.append(guide);addMatrixNavigation(wrap,toolbar);toolbar.append(controls);
    }else wrap.before(controls);
   }else {wrap.before(controls);installMagnifiedCrossAxes(doc,wrap)}
   const two=e=>{
