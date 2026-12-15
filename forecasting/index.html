@@ -557,6 +557,7 @@ function commoditySource(source){
  repl("matched crop years","matched years",false);
  repl("Show crop details.","Show forecast details.",false);
  repl("Count crop forecasts","Count forecasts",false);
+ repl("const gainLabels=['Loss of 25% or more','Loss of 10% to under 25%','Loss under 10%','Tie','Gain under 10%','Gain of 10% to under 25%','Gain of 25% or more'];","const gainLabels=['Loss ≥25%','Loss 10%–25%','Loss <10%','Tie','Gain <10%','Gain 10%–25%','Gain ≥25%'];");
  repl("<div id=\"crossChart\"","<p id=\"crossCoverage\" class=\"status\" hidden></p><div id=\"crossChart\"");
  repl(" const mode=E('crossWeight').value,weighted=mode!=='count',pooled=poolOn(h);"," const coverage=E('crossCoverage'),published=variable.ids.filter(i=>i>=0).length;\n coverage.hidden=published===P.crops.length;\n coverage.textContent='Forecasts for this element are available for '+published+' of the '+P.crops.length+' selected commodities.';\n if(variable.label==='Planted acres'&&P.crops.some(c=>['Beef','Pork','Broilers','Turkey','Eggs','Milk'].includes(c)))coverage.textContent+=' Choose a production measure to see livestock forecasts.';\n const mode=E('crossWeight').value,weighted=mode!=='count',pooled=poolOn(h);");
  if(!d.weights)html=html.replace(/<option value="value">[^<]*<\/option>/,'');
