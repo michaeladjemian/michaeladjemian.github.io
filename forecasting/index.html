@@ -619,7 +619,7 @@ function addCommodityControl(doc){
  if(!baseExplorer||!controls||doc.getElementById('commodity-picker'))return;
  const picker=doc.createElement('details');picker.id='commodity-picker';picker.className='commodity-picker';
  const pickerLabel=doc.createElement('span');pickerLabel.id='commodity-picker-label';pickerLabel.className='commodity-picker-label';pickerLabel.textContent='Commodities selected';
- const sum=doc.createElement('summary');sum.id='commodity-picker-count';sum.textContent=String(selection.length);sum.setAttribute('aria-labelledby','commodity-picker-label commodity-picker-count');
+ const sum=doc.createElement('summary');sum.id='commodity-picker-count';sum.textContent=selection.length+' selected';sum.setAttribute('aria-labelledby','commodity-picker-label commodity-picker-count');
  const panel=doc.createElement('div');panel.className='commodity-menu';
  const box=doc.createElement('div');box.className='commodity-groups';
  const actions=doc.createElement('div');actions.className='commodity-actions';
