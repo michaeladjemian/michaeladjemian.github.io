@@ -508,7 +508,7 @@ function commoditySource(source){
  repl("P.crops.forEach((crop,j)=>addLegend(legend,cropColors[j],crop));",
   "stackOrder.filter(c=>variable.ids[P.crops.indexOf(c)]>=0&&(mode!=='acres'||acreage.includes(c))&&(mode!=='production-value'||productionBasket.includes(c))).forEach(c=>{const item=make('span','stack-item');item.dataset.stackCommodity=c;orderHandle(item,c,'stack');const sw=make('i','sw');sw.style.background=P.colors[c];item.append(sw,document.createTextNode(c));legend.append(item)});");
  repl("const variable=lines[Number(crossSelect.value)],h=state.h;",
-  "const variable=lines[Number(crossSelect.value)],h=state.h;if(!variable||!crossSelect.options.length||!Number.isFinite(h)){E('crossChart').replaceChildren();E('cropLegend').replaceChildren();E('crossCaption').textContent='';E('crossSummary').textContent='No forecasts and reported outcomes for these years.';return}");
+  "const variable=lines[Number(crossSelect.value)],h=state.h;if(!variable||!crossSelect.options.length||!Number.isFinite(h)){E('crossCoverage').hidden=true;E('crossChart').replaceChildren();E('cropLegend').replaceChildren();E('crossCaption').textContent='';E('crossSummary').textContent='No forecasts and reported outcomes for these years.';return}");
  repl(" setChoices(crossSelect,enabled.map(([i])=>i),Number(crossSelect.value),i=>lines[i].label);",
   " const eligibleLines=enabled.filter(([,hours])=>hours.includes(state.h));\n setBalanceSheetChoices(eligibleLines.map(([i])=>i),Number(crossSelect.value));");
  repl(" const value=choices.includes(preferred)?"," if(!choices.length){selectEmpty(el);return NaN}\n const value=choices.includes(preferred)?");
@@ -557,6 +557,8 @@ function commoditySource(source){
  repl("matched crop years","matched years",false);
  repl("Show crop details.","Show forecast details.",false);
  repl("Count crop forecasts","Count forecasts",false);
+ repl("<div id=\"crossChart\"","<p id=\"crossCoverage\" class=\"status\" hidden></p><div id=\"crossChart\"");
+ repl(" const mode=E('crossWeight').value,weighted=mode!=='count',pooled=poolOn(h);"," const coverage=E('crossCoverage'),published=variable.ids.filter(i=>i>=0).length;\n coverage.hidden=published===P.crops.length;\n coverage.textContent='Forecasts for this element are available for '+published+' of the '+P.crops.length+' selected commodities.';\n if(variable.label==='Planted acres'&&P.crops.some(c=>['Beef','Pork','Broilers','Turkey','Eggs','Milk'].includes(c)))coverage.textContent+=' Choose a production measure to see livestock forecasts.';\n const mode=E('crossWeight').value,weighted=mode!=='count',pooled=poolOn(h);");
  if(!d.weights)html=html.replace(/<option value="value">[^<]*<\/option>/,'');
  if(!d.acreageCrops.length)html=html.replace(/<option value="acres">[^<]*<\/option>/,'');
  if(d.weights)html=html.replace('Weight by crop value','Weight by crop supply value');
@@ -656,7 +658,7 @@ function addCommodityControl(doc){
  }
  const h=doc.querySelector('.shared-horizon');if(h&&currentProducts.period==='mixed')h.title='For all groups, horizon 0 is the period that began before the February release; 1 is the following period.';
  const p3=doc.getElementById('across-crops-description');
- if(p3)p3.textContent='Each column shows forecasts from one baseline edition. Overpredictions stack above zero and underpredictions below. Use Bar height to count or weight misses. Planted-acreage weights are available only when every selected commodity has reported planted acres. Drag the legend entries to change the stack order.';
+ if(p3)p3.textContent='Each column shows forecasts from one baseline edition. Overpredictions stack above zero and underpredictions below. The balance sheet element determines which forecasts appear. Bar height only changes how the misses are counted or weighted. Planted-acreage weights require reported planted acres for every selected commodity. Drag the legend entries to change the stack order.';
  const chart=doc.getElementById('crossChart'),legend=doc.getElementById('cropLegend');
  if(chart&&legend)chart.after(legend);
  const bar=doc.getElementById('crossWeight');if(bar)bar.closest('label').hidden=bar.options.length<2;
