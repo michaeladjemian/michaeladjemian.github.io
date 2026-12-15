@@ -212,7 +212,7 @@ function updateExplorerCopy(doc){
  }
  const yearsHeading=Array.from(paragraphs).find(heading=>heading.textContent.trim()==='Which years?');
  if(yearsHeading && !doc.getElementById('baseline-release-timing')){
-  yearsHeading.parentElement.insertAdjacentHTML('beforebegin','<p id="baseline-release-timing"><b>What do horizons 0 and 1 mean?</b> The year on each edition is the year USDA published the full report. For corn in the February 2026 edition, horizon 0 is 2025/26, the crop year already in progress. Horizon 1 is 2026/27. For livestock reported by calendar year, horizon 0 is 2025 and horizon 1 is 2026. <a href="https://www.ers.usda.gov/data-products/agricultural-baseline-database/documentation" target="_blank" rel="noopener">USDA release schedule</a></p>');
+  yearsHeading.parentElement.insertAdjacentHTML('beforebegin','<p id="baseline-release-timing"><b>What do horizons 0 and 1 mean?</b> Horizon 0 is the crop or production year that began before the baseline’s February release. Horizon 1 is the next crop or production year. For example, in February 2026, horizon 1 is calendar 2026 for livestock and 2026/27 for corn. <a href="https://www.ers.usda.gov/data-products/agricultural-baseline-database/documentation" target="_blank" rel="noopener">USDA release schedule</a></p>');
  }
  for(const [id,firstSentence] of [
   ['magnitude-description','Pick a crop and a forecast, such as corn yield.'],
