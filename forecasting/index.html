@@ -695,7 +695,7 @@ function addCommodityControl(doc){
   for(const sec of s.querySelectorAll('details.forecast-method')){
    const name=sec.querySelector('summary')?.textContent.trim(), ps=sec.querySelectorAll(':scope > p');
    if(!ps.length)continue;
-   if(name?.startsWith('Forecast errors')){ps[0].textContent='We subtract the reported outcome from USDA’s forecast. A positive error means USDA forecast too high. We take the outcome from the February baseline published two years after the target year began. For example, we use the February 2026 edition for the 2024/25 corn crop. If that edition doesn’t report an outcome, we leave the forecast out.';ps[1]?.remove();}
+   if(name?.startsWith('Forecast errors')){ps[0].textContent='We subtract the reported outcome from USDA’s forecast. A positive error means USDA forecast too high. For the outcome, we use the figure published in USDA’s February baseline two years after the target year began. For example, we use the February 2026 edition for the 2024/25 corn crop. If that edition doesn’t report an outcome, we leave the forecast out.';ps[1]?.remove();}
    if(name?.startsWith('The Inclusive'))ps[0].textContent='For example, at horizon 5, choose No to see only horizon 5 or Yes to include horizons 1 through 5. In either case, we leave out editions without a horizon 5 forecast or its reported outcome. Horizon 0 is shown on its own.';
   }
  }
