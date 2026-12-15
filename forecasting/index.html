@@ -111,6 +111,9 @@ function withCommonOriginBenchmarks(source,anchors,coefficientBytes){
  return source.slice(0,start)+JSON.stringify(data).replace(/</g,'\\u003c')+source.slice(close);
 }
 function withSignedDetail(source){
+ source=source.replace('.tile:is(.pointer-lit,.touch-selected,:focus-visible)', '.tile:is(.forecast-hover,.touch-selected)')
+  .replace('.tile.pointer-lit,.tile.touch-selected,.tile:focus-visible', '.tile.forecast-hover,.tile.touch-selected,.tile:focus-visible')
+  .replace("if(mark)mark.classList.add('pointer-lit');","if(mark&&!mark.matches('.tile'))mark.classList.add('pointer-lit');");
  const marker='function openCell(id,button,mode){', finish=" calcChart();E('close').focus()";
  if(source.split(marker).length!==2||source.split(finish).length!==2)return source;
  source=source.replace(" const sentences=[comparisonText(result,result.refIndex)];\n if(result.gain===null)sentences.push('The benchmark had zero average error, so there is no percentage gain or loss');\n if(usesBoth(rule)){\n  sentences.push(compareErrors(result.mae[1],result.mae[2])===0?'The two benchmarks tied':benchmarkName(result.refIndex)+' was the more accurate of the two benchmarks over these crop years');\n }\n E('verdict').textContent=sentences.join('. ')+'.';",()=>" const benchmark=usesBoth(rule)?'best benchmark':'benchmark';\n const comparison=result.order;\n E('verdict').textContent=!result.n?'No forecasts to compare.':comparison>0?'USDA outperformed the '+benchmark+'.':comparison<0?'The '+benchmark+' outperformed USDA.':'USDA and the '+benchmark+' tied.';");
@@ -278,6 +281,26 @@ function updateExplorerCopy(doc){
  }
 }
 function installForecastMotion(doc){
+ // Do not infer a hover when a newly opened panel slides under a stationary pointer.
+ let hoveredTile=null,lastPointer=null;
+ const clearHover=()=>{hoveredTile?.classList.remove('forecast-hover');hoveredTile=null};
+ doc.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
+  const moved=e.movementX||e.movementY||lastPointer&&(e.clientX!==lastPointer[0]||e.clientY!==lastPointer[1]);
+  lastPointer=[e.clientX,e.clientY];
+  if(!moved)return;
+  const tile=e.target.closest?.('.matrix .tile');
+  if(tile===hoveredTile)return;
+  clearHover();hoveredTile=tile||null;hoveredTile?.classList.add('forecast-hover');
+ },{passive:true});
+ doc.addEventListener('pointerout',e=>{
+  if(hoveredTile?.contains(e.target)&&!hoveredTile.contains(e.relatedTarget))clearHover();
+ });
+ doc.addEventListener('scroll',clearHover,{capture:true,passive:true});
+ doc.addEventListener('pointerdown',clearHover,true);
+ doc.addEventListener('change',clearHover);
+ doc.defaultView.addEventListener('resize',clearHover,{passive:true});
+ doc.defaultView.addEventListener('blur',clearHover);
  const style=doc.createElement('style');
  style.id='forecast-motion';
  style.textContent=`
