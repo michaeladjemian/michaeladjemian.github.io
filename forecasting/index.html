@@ -230,7 +230,7 @@ function updateExplorerCopy(doc){
  const panelTwoTitle=doc.getElementById('direction-heading');
  const panelTwoDescription=doc.getElementById('direction-description');
  if(panelTwoTitle)panelTwoTitle.textContent='Characterizing USDA Misses';
- if(panelTwoDescription)panelTwoDescription.innerHTML='<strong>Performance</strong> shows how far USDA missed, using the metric at the top. <strong>Persistence</strong> shows whether USDA repeatedly forecast too high or too low. In either view, the checkbox hides USDA wins on the selected metric.';
+ if(panelTwoDescription)panelTwoDescription.innerHTML='<strong>Performance</strong> shows how much USDA missed by, according to the selected metric. <strong>Persistence</strong> shows whether USDA repeatedly forecast too high or too low. In either view, the checkbox hides USDA wins on the selected metric.';
  const panelThreeDescription=doc.getElementById('across-crops-description');
  if(panelThreeDescription){
   panelThreeDescription.innerHTML='Each column shows forecasts from a single baseline edition, identified by the year on the horizontal axis. Each color represents a crop. Overpredictions stack above zero and underpredictions below. Use <strong>Bar height</strong> to switch between counts and weighted errors.';
